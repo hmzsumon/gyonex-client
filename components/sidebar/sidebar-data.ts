@@ -77,6 +77,9 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/rank-reward",
   },
   {
+    key: "rank-salary", label: "Rank & Salary", icon: Landmark, href: "/rank-salary",
+  },
+  {
     key: "wallet",
     label: "Wallet",
     icon: Wallet,

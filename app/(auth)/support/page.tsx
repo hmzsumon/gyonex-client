@@ -9,6 +9,7 @@ import {
   MessageSquare,
   Shield,
 } from "lucide-react";
+import { supportApi } from "@/redux/supportApi";
 import Link from "next/link";
 import { BsAndroid2 } from "react-icons/bs";
 import { MdPictureAsPdf } from "react-icons/md";
@@ -21,6 +22,10 @@ const card =
   "rounded-xl border border-neutral-800 bg-neutral-900/60 shadow-[0_0_0_1px_rgba(255,255,255,0.03)_inset,0_10px_40px_-20px_rgba(0,0,0,0.6)]";
 
 export default function SupportPage() {
+  const { data: contacts, isError, refetch } = supportApi.useSupportContactsQuery(undefined, {
+    refetchOnMountOrArgChange: true, pollingInterval: 60000,
+  });
+  const email = contacts?.find(item => item.kind === "email");
   const handleDownload = () => {
     // Trigger download action
     const link = document.createElement("a");
@@ -57,13 +62,13 @@ export default function SupportPage() {
               <BookOpen className="mr-2 h-4 w-4" />
               Browse FAQs
             </Link>
-            <a
-              href="mailto:support@upbittrade.com"
+            {email && (<a
+              href={`mailto:${email?.value}`}
               className="rounded-lg w-full border border-neutral-800 px-4 py-2 text-sm hover:bg-neutral-800"
             >
               <Mail className="mr-2 inline h-4 w-4" />
               Email support
-            </a>
+            </a>)}
           </div>
 
           <div className="mt-4 flex flex-wrap gap-3 text-sm text-neutral-400">
@@ -96,92 +101,32 @@ export default function SupportPage() {
           </div>
         </div>
 
-        {/* Quick contact */}
-        <div className={`${card} px-2 py-4`}>
-          <h2 className="mb-3 ml-2 text-lg font-semibold">Contact us</h2>
-          <div className="space-y-3 text-sm">
-            <a
-              href="mailto:support@upbittrade.com"
-              className="flex items-center justify-between rounded-lg border border-neutral-800 px-3 py-2 hover:bg-neutral-800/60"
-            >
-              <div className="flex flex-col w-full   gap-3">
-                <div className="font-medium flex items-center justify-between ">
-                  <span>Email</span>
-                  <span className="text-neutral-400 text-left">~12h avg</span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Mail className="h-4 w-4" />
-                  <div className="text-neutral-400">support@upbittrade.com</div>
-                </div>
-              </div>
-            </a>
-
-            {/*  ────────── For telegram ────────── */}
-            <a
-              href="https://t.me/+ipisFiXeP1RiMWU1"
-              className="flex items-center justify-between rounded-lg border border-neutral-800 px-3 py-2 hover:bg-neutral-800/60"
-            >
-              <div className="flex flex-col w-full   gap-3">
-                <div className="font-medium flex items-center justify-between ">
-                  <span>Telegram</span>
-                  <span className="text-neutral-400 text-left">Group</span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <MessageCircle className="h-4 w-4" />
-                  <div className="text-neutral-400">
-                    <div className="text-neutral-400">Upbit Trade</div>
-                  </div>
-                </div>
-              </div>
-            </a>
-
-            {/*  ────────── For phone/hotline ────────── */}
-
-            <a
-              href="https://wa.me/+917501958872"
-              target="_blank"
-              className="flex items-center justify-between rounded-lg border border-neutral-800 px-3 py-2 hover:bg-neutral-800/60"
-            >
-              <div className="flex flex-col w-full   gap-3">
-                <div className="font-medium flex items-center justify-between ">
-                  <span>Hotline</span>
-                  <span className="text-neutral-400 text-left">Telegram</span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <MessageSquare className="h-4 w-4" />
-                  <div className="text-neutral-400">
-                    <div className="text-neutral-400">
-                      +16693268982 (@Ifra00Joly)
+        {isError && <button onClick={() => refetch()}>Could not load contacts. Retry</button>}
+        {!!contacts?.length && (
+          <div className={`${card} px-2 py-4`}>
+            <h2 className="mb-3 ml-2 text-lg font-semibold">Contact us</h2>
+            <div className="space-y-3 text-sm">
+              {contacts.map(item => {
+                const Icon = item.kind === "email" ? Mail : item.kind === "telegram" ? MessageCircle : MessageSquare;
+                return (
+                  <a key={item.id}
+                    href={item.kind === "email" ? `mailto:${item.value}` : item.link}
+                    target={item.link.startsWith("https:") ? "_blank" : undefined}
+                    rel="noopener noreferrer"
+                    className="block rounded-lg border border-neutral-800 px-3 py-2 hover:bg-neutral-800/60 [overflow-wrap:anywhere]">
+                    <div className="flex justify-between gap-3 font-medium">
+                      <span>{item.title}</span>
+                      <span className="text-neutral-400">{item.badge}</span>
                     </div>
-                  </div>
-                </div>
-              </div>
-            </a>
-
-            <a
-              href="https://wa.me/+13863955607"
-              target="_blank"
-              className="flex items-center justify-between rounded-lg border border-neutral-800 px-3 py-2 hover:bg-neutral-800/60"
-            >
-              <div className="flex flex-col w-full   gap-3">
-                <div className="font-medium flex items-center justify-between ">
-                  <span>Hotline</span>
-                  <span className="text-neutral-400 text-left">WhatsApp</span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <MessageSquare className="h-4 w-4" />
-                  <div className="text-neutral-400">
-                    <div className="text-neutral-400">+13863955607</div>
-                  </div>
-                </div>
-              </div>
-            </a>
+                    <div className="mt-3 flex items-center gap-2 text-neutral-400">
+                      <Icon className="h-4 w-4 shrink-0" />{item.value}
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* Quick answers (from your Business Plan) */}
