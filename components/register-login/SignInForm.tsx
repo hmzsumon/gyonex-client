@@ -9,12 +9,15 @@ import toast from "react-hot-toast";
 
 import { useLoginUserMutation } from "@/redux/features/auth/authApi";
 import Link from "next/link";
+import SignInTurnstile from "./SignInTurnstile";
 import { Button, Field, Input } from "./UI";
 import { signInSchema, type SignInValues } from "./schemas";
 
 const SignInForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
   const router = useRouter();
   const [login, { isLoading }] = useLoginUserMutation();
+  const [token, setToken] = useState<string | null>(null);
+  const [verification, setVerification] = useState(0);
   const [show, setShow] = useState(false);
 
   const {
@@ -28,20 +31,24 @@ const SignInForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
   });
 
   const submit = handleSubmit(async (values) => {
+    if (token === null || isLoading) return;
+    const turnstileToken = token;
+    setToken(null);
     const tId = toast.loading("Signing in...");
     try {
-      const res = await login(values).unwrap();
+      await login({ ...values, turnstileToken }).unwrap();
       toast.success("Signed in", { id: tId });
       onSuccess?.();
       router.push("/dashboard");
     } catch (e: any) {
-      console.log(e);
       if (e?.status === 420) {
         // ── redirect to verify page with email ─────────────────
         const email = values.email.trim().toLowerCase();
         router.push(`/verify-email?email=${encodeURIComponent(email)}`);
       }
-      toast.error(e?.data?.error || "Unable to sign in", { id: tId });
+      toast.error(e?.data?.message || e?.data?.error || "Unable to sign in", { id: tId });
+    } finally {
+      setVerification((value) => value + 1);
     }
   });
 
@@ -94,7 +101,8 @@ const SignInForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
         </Link>
       </Field>
 
-      <Button type="submit" disabled={isLoading} className="w-full">
+      <SignInTurnstile key={verification} action="login" onToken={setToken} />
+      <Button type="submit" disabled={isLoading || token === null} className="w-full">
         {isLoading ? "Loading..." : "Continue"}
       </Button>
     </form>
