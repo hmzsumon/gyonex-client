@@ -16,7 +16,7 @@ const onlySixDigits = (v: string) => v.replace(/\D/g, "").slice(0, 6);
 
 export default function SetPinPage() {
   const { user } = useSelector((state: any) => state.auth);
-  const hasPin = !!user?.securityPin;
+  const hasPin = !!user?.hasSecurityPin;
 
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");

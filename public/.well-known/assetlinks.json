@@ -8,5 +8,15 @@
         "E1:6F:26:A4:0F:8C:93:44:6D:01:BD:49:3A:3C:15:7E:15:C3:27:26:FA:AA:E0:88:5E:FD:EC:81:69:E7:7F:D7"
       ]
     }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.gyonex.www.twa",
+      "sha256_cert_fingerprints": [
+        "E1:6F:26:A4:0F:8C:93:44:6D:01:BD:49:3A:3C:15:7E:15:C3:27:26:FA:AA:E0:88:5E:FD:EC:81:69:E7:7F:D7"
+      ]
+    }
   }
 ]

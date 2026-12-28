@@ -21,7 +21,7 @@ import { Label } from "../ui/label";
 interface SymbolDrawerProps {
   open: boolean;
   setOpen: (open: boolean) => void;
-  handleConfirm: () => void; // ← ম্যাচ হলে এই কলব্যাক চলবে
+  handleConfirm: (pin:string) => void; // ← ম্যাচ হলে এই কলব্যাক চলবে
 }
 
 export function TransferDrawer({
@@ -33,7 +33,7 @@ export function TransferDrawer({
   const { user } = useSelector((state: any) => state.auth);
 
   /* ────────── guard: no PIN set -> redirect to create PIN ────────── */
-  const isSecurityPin = Boolean(user?.securityPin);
+  const isSecurityPin = Boolean(user?.hasSecurityPin);
   console.log("isSecurityPin", isSecurityPin);
   useEffect(() => {
     if (!isSecurityPin) router.push("/settings/security/set-pin");
@@ -49,10 +49,9 @@ export function TransferDrawer({
   const canConfirm = useMemo(() => {
     return (
       newPin.length === 6 &&
-      newPin === String(user?.securityPin || "") &&
       !newPinError
     );
-  }, [newPin, newPinError, user?.securityPin]);
+  }, [newPin, newPinError, user?.hasSecurityPin]);
 
   /* ────────── input change (only digits, max 6) ────────── */
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -70,17 +69,7 @@ export function TransferDrawer({
   };
 
   /* ────────── blur validation: check match to saved PIN ────────── */
-  const handlePinBlur = () => {
-    if (newPin.length === 6) {
-      if (String(user?.securityPin || "") !== newPin) {
-        setNewPinError(true);
-        setNewPinErrorText("PIN does not match");
-      } else {
-        setNewPinError(false);
-        setNewPinErrorText("");
-      }
-    }
-  };
+  const handlePinBlur = () => setNewPinError(newPin.length !== 6);
 
   /* ────────── confirm click ────────── */
   const onConfirm = async () => {
@@ -88,7 +77,7 @@ export function TransferDrawer({
     try {
       setIsCheckingPin(true);
       // লোকাল ভেরিফাই হয়ে গেছে; আপনার মূল action চালান
-      handleConfirm();
+      handleConfirm(newPin); setNewPin("");
       setOpen(false);
     } finally {
       setIsCheckingPin(false);

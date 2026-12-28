@@ -154,18 +154,21 @@ export default function TransferPage() {
   const handleCancel = () => {
     setRecipient(null);
     setIsDisable(false);
+    setPin("");
     setIsVerify(false);
     setViaServer(null);
     // keep userId & amount as-is (you can clear if you prefer)
   };
 
   /* ────────── submit ────────── */
+  const [pin,setPin]=useState("");
   const handleSubmit = () => {
     if (gross > availableBalance)
       return toast.error("Not enough balance to cover amount + fee.");
     if (!recipient) return toast.error("No recipient selected.");
 
     send({
+      pin,
       recipient_id: recipient.customerId || recipient.customer_id,
       amount,
       fee,
@@ -330,7 +333,8 @@ export default function TransferPage() {
       <TransferDrawer
         open={openDrawer}
         setOpen={setOpenDrawer}
-        handleConfirm={() => {
+        handleConfirm={(value) => {
+          setPin(value);
           setIsVerify(true);
           setOpenDrawer(false);
         }}
