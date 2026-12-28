@@ -41,9 +41,10 @@ export const authApi = apiSlice.injectEndpoints({
 
     // register user
     registerUser: builder.mutation<IUser, any>({
-      query: (body) => ({
+      query: ({ turnstileToken, ...body }) => ({
         url: "/register",
         method: "POST",
+        headers: turnstileToken === undefined ? undefined : { "x-turnstile-token": turnstileToken },
         body,
       }),
     }),

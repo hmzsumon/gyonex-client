@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { loadWidget, turnstileSiteKey } from "@/redux/challenge";
 
 type Props = {
-  action: "login" | "admin_login";
+  action: "login" | "admin_login" | "register";
   onToken: (token: string | null) => void;
 };
 

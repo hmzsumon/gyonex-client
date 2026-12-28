@@ -22,6 +22,7 @@ import toast from "react-hot-toast";
 
 /* ── api & ui deps ─────────────────────────────────────────── */
 import { useRegisterUserMutation } from "@/redux/features/auth/authApi";
+import SignInTurnstile from "./SignInTurnstile";
 import { Button, Field, Input } from "./UI";
 
 /* ── schema/types (with name/phone/confirmPassword) ───────── */
@@ -93,6 +94,8 @@ const RegisterForm: React.FC<{
   const searchParams = useSearchParams();
   const [registerUser, { isLoading }] = useRegisterUserMutation();
 
+  const [token, setToken] = useState<string | null>(null);
+  const [verification, setVerification] = useState(0);
   const [showPwd, setShowPwd] = useState(false);
   const [showCPwd, setShowCPwd] = useState(false);
 
@@ -159,9 +162,12 @@ const RegisterForm: React.FC<{
 
   /* ── submit ──────────────────────────────────────────────── */
   const submit = handleSubmit(async (values) => {
+    if (token === null || isLoading) return;
+    const turnstileToken = token;
+    setToken(null);
     const tId = toast.loading("Creating account...");
     try {
-      await registerUser(values).unwrap();
+      await registerUser({ ...values, turnstileToken }).unwrap();
       toast.success("Account created", { id: tId });
       onSuccess?.();
 
@@ -169,7 +175,8 @@ const RegisterForm: React.FC<{
       const email = values.email.trim().toLowerCase();
       router.push(`/verify-email?email=${encodeURIComponent(email)}`);
     } catch (e: any) {
-      toast.error(e?.data?.error || "Registration failed", { id: tId });
+      toast.error(e?.data?.message || e?.data?.error || "Registration failed", { id: tId });
+      setVerification((value) => value + 1);
     }
   });
 
@@ -337,7 +344,8 @@ const RegisterForm: React.FC<{
       ) : null}
 
       {/* ── submit ──────────────────────────────────────────── */}
-      <Button type="submit" disabled={isLoading} className="w-full">
+      <SignInTurnstile key={verification} action="register" onToken={setToken} />
+      <Button type="submit" disabled={isLoading || token === null} className="w-full">
         {isLoading ? "Creating..." : "Create account"}
       </Button>
     </form>
