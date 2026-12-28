@@ -26,6 +26,7 @@ type VerifyContext =
   | "withdraw"
   | "password_change"
   | "email_change"
+  | "reset_pin"
   | "set_new_pin"
   | "generic";
 
@@ -34,6 +35,7 @@ interface SecurityVerifyDrawerProps {
   setOpen: (open: boolean) => void;
   email: string;
   context?: VerifyContext;
+  details?: {amount:number;withdrawAddress:string;network:string};
   onVerified: () => void;
   onCancel?: () => void;
   autoSendOnOpen?: boolean;
@@ -53,6 +55,7 @@ export default function SecurityVerifyDrawer({
   setOpen,
   email,
   context = "generic",
+  details,
   onVerified,
   onCancel,
   autoSendOnOpen = true,
@@ -146,7 +149,7 @@ export default function SecurityVerifyDrawer({
       return;
     }
     try {
-      await verifyOtp({ email, otp: code, context }).unwrap();
+      await verifyOtp({ email, otp: code, context, details }).unwrap();
       // toast.success("Code verified");
       setOpen(false);
       onVerified();
@@ -166,7 +169,7 @@ export default function SecurityVerifyDrawer({
       return;
     }
     try {
-      await sendOtpToUserEmail({ email }).unwrap();
+      await sendOtpToUserEmail({ email, context, details }).unwrap();
       if (!silent) toast.success("Verification code sent");
       setCooldown(30);
     } catch (e: any) {

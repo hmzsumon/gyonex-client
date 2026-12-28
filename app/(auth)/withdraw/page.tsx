@@ -545,6 +545,7 @@ export default function WithdrawPage() {
         setOpen={setVerifyOpen}
         email={user?.email}
         context="withdraw"
+        details={{ amount:parseFloat(amount), withdrawAddress:walletAddress, network }}
         onVerified={handleRequestWithdraw}
         autoSendOnOpen={true}
         title="Verify Withdrawal"

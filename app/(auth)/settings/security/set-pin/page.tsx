@@ -3,11 +3,10 @@
 
 import SecurityVerifyDrawer from "@/components/security/SecurityVerifyDrawer";
 import {
-  useSendNewPinEmailMutation,
   useSetSecurityPinMutation,
 } from "@/redux/features/auth/authApi";
 import { fetchBaseQueryError } from "@/redux/services/helpers";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
 
@@ -17,6 +16,7 @@ const onlySixDigits = (v: string) => v.replace(/\D/g, "").slice(0, 6);
 export default function SetPinPage() {
   const { user } = useSelector((state: any) => state.auth);
   const hasPin = !!user?.hasSecurityPin;
+  const [recovery,setRecovery]=useState(false);
 
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");
@@ -30,7 +30,7 @@ export default function SetPinPage() {
   /* ────────── pending payload (submit-after-verify) ────────── */
   const [pendingPayload, setPendingPayload] = useState<{
     newPin: string;
-    oldPin?: string;
+    oldPin?: string; resetPin?:boolean;
   } | null>(null);
 
   /* ────────── form submit: validate → open OTP drawer ────────── */
@@ -42,7 +42,7 @@ export default function SetPinPage() {
     }
 
     // current PIN needed only if changing
-    if (hasPin && currentPin.length !== 6) {
+    if (hasPin && !recovery && currentPin.length !== 6) {
       return toast.error("Enter your current 6-digit PIN");
     }
     if (newPin.length !== 6) {
@@ -53,8 +53,9 @@ export default function SetPinPage() {
     }
 
     // Defer actual API call until OTP verified
-    const payload: { newPin: string; oldPin?: string } = { newPin };
-    if (hasPin) payload.oldPin = currentPin;
+    const payload: { newPin: string; oldPin?: string; resetPin?:boolean } = { newPin };
+    if (hasPin && !recovery) payload.oldPin = currentPin;
+    if(recovery)payload.resetPin=true;
 
     setPendingPayload(payload);
     setVerifyOpen(true);
@@ -72,6 +73,7 @@ export default function SetPinPage() {
 
       // reset form
       setCurrentPin("");
+      setRecovery(false);
       setNewPin("");
       setConfirmPin("");
     } catch (err: any) {
@@ -90,46 +92,15 @@ export default function SetPinPage() {
     setPendingPayload(null);
   };
 
-  // send new pin email
-  const [
-    sendNewPinEmail,
-    {
-      isLoading: isLoadingSendNewPinEmail,
-      isSuccess: sentIsSuccess,
-      isError: sentIserror,
-      error: sentError,
-    },
-  ] = useSendNewPinEmailMutation();
-
-  // handle send new pin email
-  const handleSendNewPinEmail = () => {
-    const data = {
-      email: user?.email,
-    };
-    sendNewPinEmail(data);
-  };
-
-  useEffect(() => {
-    if (sentIsSuccess) {
-      toast.success("New pin sent successfully");
-    }
-    if (sentIserror) {
-      toast.error(
-        (sentError as fetchBaseQueryError).data?.error ||
-          "Error sending new pin"
-      );
-    }
-  }, [sentIsSuccess, sentIserror, sentError]);
-
   return (
     <div>
       <form onSubmit={handleSubmit} className="mx-auto max-w-md space-y-4">
         <h1 className="text-3xl font-extrabold">
-          {hasPin ? "Change PIN" : "Set New PIN"}
+          {recovery ? "Reset PIN" : hasPin ? "Change PIN" : "Set New PIN"}
         </h1>
 
         {/* ── current PIN (only if changing) ────────── */}
-        {hasPin && (
+        {hasPin && !recovery && (
           <label className="block text-sm">
             <span className="text-neutral-400">Current PIN</span>
             <input
@@ -141,19 +112,11 @@ export default function SetPinPage() {
               className="mt-1 w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 outline-none focus:ring-2 focus:ring-emerald-600/40"
               placeholder="••••••"
             />
-            <small className="mt-2 block text-xs text-right text-neutral-400">
-              Forgot your Pin?{" "}
-              <span
-                className="cursor-pointer underline hover:text-emerald-600"
-                onClick={handleSendNewPinEmail}
-              >
-                Click here{" "}
-              </span>
-              to Reset Now.
-            </small>
+            <button type="button" className="mt-3 block text-sm underline" onClick={()=>{setRecovery(true);setCurrentPin("")}}>Forgot PIN? Reset by email</button>
           </label>
         )}
 
+        {recovery && <div className="text-sm text-neutral-300">Enter a new PIN and verify it with your email code. Other sessions will expire. <button className="underline" type="button" onClick={()=>setRecovery(false)}>Cancel reset</button></div>}
         {/* ── new PIN ────────── */}
         <label className="block text-sm">
           <span className="text-neutral-400">New PIN (6 digits)</span>
@@ -201,7 +164,7 @@ export default function SetPinPage() {
         open={verifyOpen}
         setOpen={setVerifyOpen}
         email={user?.email}
-        context="set_new_pin"
+        context={recovery?"reset_pin":"set_new_pin"}
         onVerified={handleVerified}
         onCancel={handleCancelVerify}
         autoSendOnOpen={true}

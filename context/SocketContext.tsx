@@ -1,5 +1,6 @@
 "use client";
 
+import baseUrl from "@/config/baseUrl";
 import socketUrl from "@/config/socketUrl"; // ✅ dedicated socket URL
 import { apiSlice } from "@/redux/features/api/apiSlice";
 import { SocketUser } from "@/types";
@@ -40,9 +41,22 @@ export const SocketContextProvider = ({
   useEffect(() => {
     if (!user || !user._id) return;
 
+    let disposed = false;
+    let hasTicket = false;
     const newSocket = io(socketUrl, {
+      auth: async (done) => {
+        try {
+          const response = await fetch(baseUrl + "/socket-ticket", {method:"POST", credentials:"include",cache:"no-store"});
+          if (response.ok) {
+            hasTicket = true;
+            return done({ticket:(await response.json()).ticket});
+          }
+        } catch { /* No private subscription without a verified session. */ }
+        hasTicket = false;
+        done({});
+      },
       transports: ["websocket"],
-      // auth: { token: user.accessToken }, // optional: secure with token
+
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
@@ -55,13 +69,20 @@ export const SocketContextProvider = ({
     };
 
     newSocket.on("connect", joinRoom);
-    newSocket.on("disconnect", () => setIsSocketConnected(false));
+    newSocket.on("disconnect", (reason) => {
+      if (!disposed && hasTicket && reason === "io server disconnect") {
+        // Obtain a fresh ticket on reconnect after expiry.
+        window.setTimeout(() => { if (!disposed) newSocket.connect(); }, 3000);
+      }
+      setIsSocketConnected(false);
+    });
     newSocket.on("connect_error", (err) => {
       // চাইলে UI-তে দেখাতে পারেন
       console.warn("[socket] connect_error:", err?.message || err);
     });
 
     return () => {
+      disposed = true;
       newSocket.removeListener("connect", joinRoom);
       newSocket.disconnect();
       setSocket(null);
