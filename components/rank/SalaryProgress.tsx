@@ -21,9 +21,9 @@ const levelLabel = (n: number) => n === 1 ? "Level 1" : `Levels 1–${n}`;
 function conditions(rule: SalaryProgress) {
   return [
     { label: "Active direct referrals", value: rule.directCount, target: rule.direct, format: number.format },
-    { label: "Direct AI investment", value: rule.invested, target: rule.investment, format: usd },
+    { label: "Direct investment", value: rule.invested, target: rule.investment, format: usd },
     { label: "Active team members", value: rule.members, target: rule.team, format: number.format },
-    { label: "Team AI investment", value: rule.total, target: rule.volume, format: usd },
+    { label: "Team investment", value: rule.total, target: rule.volume, format: usd },
   ].map(item => ({
     ...item,
     complete: item.value >= item.target,
@@ -108,7 +108,7 @@ export default function SalaryProgressView({ rank }: { rank?: string }) {
         <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Rank &amp; Salary</h1>
-            <p className="mt-2 text-sm text-white/60">Monthly salary requires admin approval.</p>
+            <p className="mt-2 text-sm text-white/60">An admin reviews all four conditions and pays one eligible salary per month.</p>
           </div>
           {!detail && rules.length > 0 && (
             <div className="w-full sm:w-72">
@@ -133,8 +133,8 @@ export default function SalaryProgressView({ rank }: { rank?: string }) {
               <>
                 <SalaryCard rule={rules[index]} index={index} detail />
                 <p className="mt-5 text-sm leading-6 text-white/65">
-                  Direct totals use active members and AI Trade balances on level 1.
-                  Team totals include level 1 through level {rules[index].generations}.
+                  Direct investment covers level 1.
+                  Team investment includes levels 1 through {rules[index].generations}.
                   All four conditions must be met at review. One salary can be paid per month.
                 </p>
               </>

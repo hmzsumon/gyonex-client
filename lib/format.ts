@@ -6,11 +6,7 @@
  * ────────────────────────────────────────────────────────────────────── */
 export const toSmartTradeLabel = (text?: string | null): string => {
   if (!text) return "";
-  return text
-    .replace(/\bAi\s+Trade\b/g, "Smart Trade")
-    .replace(/\bAI\s+Trade\b/g, "Smart Trade")
-    .replace(/\bAi\b/g, "Smart Trade")
-    .replace(/\bAI\b/g, "Smart Trade");
+  return text.replace(/\bai(?:\s+trade)?\b/gi, "Smart Trade");
 };
 
 export const formatPrice = (price: number): string => {

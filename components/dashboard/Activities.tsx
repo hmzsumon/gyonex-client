@@ -107,7 +107,7 @@ const Activities = () => {
   ];
   return (
     <div>
-      {/* ── Ai Trade activity ───────────────────────────────────────────── */}
+      {/* ── Smart Trade activity ───────────────────────────────────────────── */}
       <SectionCard title="Smart Trade activity">
         <div className="space-y-3">
           {aiActivities.map((a) => (

@@ -138,7 +138,6 @@ export const ranksApi = {
   getShowcase:      ()                => apiClient.get('/ranks/showcase'),
   acknowledgeImage: (id: string)      => apiClient.post(`/ranks/images/${id}/acknowledge`),
   shareImage:       (id: string)      => apiClient.post(`/ranks/images/${id}/share`),
-  claimSalary:      ()                => apiClient.post('/ranks/salary/claim'),
 };
 
 // ─── OTP API ──────────────────────────────────────────────────────────────────
@@ -235,7 +234,6 @@ export const adminApi = {
   getRankClaims:   ()               => apiClient.get('/ranks/admin/pending-claims'),
   uploadRankImage: (data: FormData) => apiClient.post('/ranks/admin/upload-image', data, { headers: { 'Content-Type': 'multipart/form-data' } }),
   rejectRankClaim: (userId: string, reason: string) => apiClient.post('/ranks/admin/reject-claim', { userId, reason }),
-  disburseSalary:  (month: number, year: number) => apiClient.post('/ranks/admin/disburse-salary', { month, year }),
 
   // Deposit Wallets
   getDepositWallets:   ()               => apiClient.get('/deposit-wallets/admin/all'),

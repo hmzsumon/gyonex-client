@@ -3,19 +3,20 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
+import Link from 'next/link';
 import { apiClient, ranksApi } from '@/services/api';
 import { cn } from '@/lib/utilsnew';
-import { Trophy, Users, Share2, CheckCircle, Clock, Star, Download, ArrowRight, Coins } from 'lucide-react';
+import { Trophy, Users, Share2, CheckCircle, Clock, Star, Download, ArrowRight } from 'lucide-react';
 
 const RANKS = [
-  { level:1, badge:'1', name:'Coordinator',        salary:50,    team:0,    refs:0,    color:'#94A3B8', bg:'rgba(148,163,184,0.08)',  border:'rgba(148,163,184,0.15)' },
-  { level:2, badge:'2', name:'Regional Ambassador', salary:120,   team:5,    refs:3,    color:'#22C55E', bg:'rgba(34,197,94,0.08)',    border:'rgba(34,197,94,0.15)' },
-  { level:3, badge:'3', name:'Visionary Elite',     salary:280,   team:20,   refs:10,   color:'#8B5CF6', bg:'rgba(139,92,246,0.08)',   border:'rgba(139,92,246,0.15)' },
-  { level:4, badge:'Diamond', name:'Legacy Executive',    salary:600,   team:50,   refs:25,   color:'#F59E0B', bg:'rgba(245,158,11,0.08)',   border:'rgba(245,158,11,0.15)' },
-  { level:5, badge:'Crown', name:'National Elite',      salary:1200,  team:150,  refs:75,   color:'#EF4444', bg:'rgba(239,68,68,0.08)',    border:'rgba(239,68,68,0.15)' },
-  { level:6, badge:'S', name:'Legacy Ambassador',   salary:2400,  team:500,  refs:200,  color:'#3B82F6', bg:'rgba(59,130,246,0.08)',   border:'rgba(59,130,246,0.15)' },
-  { level:7, badge:'Flame', name:'Freedom Icon',        salary:4800,  team:1500, refs:500,  color:'#EC4899', bg:'rgba(236,72,153,0.08)',   border:'rgba(236,72,153,0.15)' },
-  { level:8, badge:'Zap', name:'Infinity Legend',     salary:9600,  team:5000, refs:1500, color:'#F97316', bg:'rgba(249,115,22,0.08)',   border:'rgba(249,115,22,0.15)' },
+  { level:1, badge:'1', name:'Coordinator',    team:0,    refs:0,    color:'#94A3B8', bg:'rgba(148,163,184,0.08)',  border:'rgba(148,163,184,0.15)' },
+  { level:2, badge:'2', name:'Regional Ambassador',   team:5,    refs:3,    color:'#22C55E', bg:'rgba(34,197,94,0.08)',    border:'rgba(34,197,94,0.15)' },
+  { level:3, badge:'3', name:'Visionary Elite',   team:20,   refs:10,   color:'#8B5CF6', bg:'rgba(139,92,246,0.08)',   border:'rgba(139,92,246,0.15)' },
+  { level:4, badge:'Diamond', name:'Legacy Executive',   team:50,   refs:25,   color:'#F59E0B', bg:'rgba(245,158,11,0.08)',   border:'rgba(245,158,11,0.15)' },
+  { level:5, badge:'Crown', name:'National Elite',  team:150,  refs:75,   color:'#EF4444', bg:'rgba(239,68,68,0.08)',    border:'rgba(239,68,68,0.15)' },
+  { level:6, badge:'S', name:'Legacy Ambassador',  team:500,  refs:200,  color:'#3B82F6', bg:'rgba(59,130,246,0.08)',   border:'rgba(59,130,246,0.15)' },
+  { level:7, badge:'Flame', name:'Freedom Icon',  team:1500, refs:500,  color:'#EC4899', bg:'rgba(236,72,153,0.08)',   border:'rgba(236,72,153,0.15)' },
+  { level:8, badge:'Zap', name:'Infinity Legend',  team:5000, refs:1500, color:'#F97316', bg:'rgba(249,115,22,0.08)',   border:'rgba(249,115,22,0.15)' },
 ];
 
 export default function RanksPage() {
@@ -46,11 +47,6 @@ export default function RanksPage() {
   const shareMutation = useMutation({
     mutationFn: (id: string) => ranksApi.shareImage(id),
     onSuccess: () => { showToast(' Shared to showcase!'); qc.invalidateQueries({queryKey:['my-rank']}); },
-  });
-  const salaryClaim = useMutation({
-    mutationFn: ranksApi.claimSalary,
-    onSuccess: () => { showToast('Monthly salary claimed!'); },
-    onError: (e: {response?:{data?:{message?:string}}}) => showToast(''+(e.response?.data?.message||'Failed')),
   });
 
   const currentRankCfg = RANKS.find(r=>r.level===(rank?.currentRank||1)) || RANKS[0];
@@ -85,9 +81,6 @@ export default function RanksPage() {
               <h1 className="font-black text-2xl mb-1" style={{color:'#E8ECF4'}}>{currentRankCfg.name}</h1>
               <p className="text-xs" style={{color:'#8B95A8'}}>Level {rank?.currentRank||1} of 8 · {rank?.teamSize||0} team members · {rank?.directReferrals||0} direct refs</p>
               <div className="flex flex-wrap gap-2 mt-3">
-                <span className="text-xs px-3 py-1 rounded-full font-semibold" style={{background:'rgba(31,224,128,0.1)',color:'#1FE080',border:'1px solid rgba(31,224,128,0.2)'}}>
-                  ${currentRankCfg.salary}/month salary
-                </span>
                 {rank?.claimStatus==='image_pending'
                   ? <span className="text-xs px-3 py-1 rounded-full flex items-center gap-1" style={{background:'rgba(245,183,49,0.1)',color:'#F5B731',border:'1px solid rgba(245,183,49,0.2)'}}>
                       <Clock className="w-3 h-3"/> Certificate pending...
@@ -101,13 +94,7 @@ export default function RanksPage() {
                       </button>
                     )
                 }
-                <button onClick={()=>salaryClaim.mutate()} disabled={salaryClaim.isPending}
-                  className="text-xs px-3 py-1 rounded-full font-semibold flex items-center gap-1"
-                  style={{background:'rgba(249,115,22,0.1)',color:'#F97316',border:'1px solid rgba(249,115,22,0.2)'}}
-                >
-                  <Coins className="w-3 h-3"/>
-                  {salaryClaim.isPending?'Claiming...':'Claim Monthly Salary'}
-                </button>
+                <Link href="/rank-salary" className="text-xs text-teal-300 underline">Rank &amp; Salary details</Link>
               </div>
             </div>
           </div>
@@ -145,7 +132,6 @@ export default function RanksPage() {
                     <div className="flex items-center gap-3 text-[11px]" style={{color:'#8B95A8'}}>
                       <span>Team: {r.team>0?`${r.team}+`:'—'}</span>
                       <span>Refs: {r.refs>0?`${r.refs}+`:'—'}</span>
-                      <span className="font-bold" style={{color:'#1FE080'}}>${r.salary}/mo</span>
                     </div>
                     <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{background:'rgba(255,255,255,0.06)'}}>
                       <div className="h-full rounded-full transition-all duration-700" style={{width:isCompleted?'100%':isCurrent?'60%':'0%',background:r.color}} />
